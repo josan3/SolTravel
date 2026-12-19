@@ -1,0 +1,7 @@
+RewriteEngine On
+
+RewriteCond %{REQUEST_URI} ^/admin/?$
+RewriteRule ^admin/?$ admin.html [END]
+
+AddType application/manifest+json .webmanifest
+AddType application/javascript .js

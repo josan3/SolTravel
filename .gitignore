@@ -1,0 +1,21 @@
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Credentials, private keys, and certificates
+credentials.json
+service-account*.json
+.clasprc.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local dependencies and generated output
+node_modules/
+npm-debug.log*
+
+# Local editor and operating-system files
+.DS_Store
+Thumbs.db

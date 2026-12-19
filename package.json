@@ -1,0 +1,7 @@
+{
+  "name": "solandtravel-portal",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

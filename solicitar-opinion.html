@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<!--
+  FORMULARIO DE OPINIÓN — solicitar-opinion.html
+  ---------------------------------------------------------------------
+  Sube este archivo y portal-config.js a tu hosting real. El enlace que
+  creas desde el panel lleva el nombre del cliente precargado.
+
+    https://tuweb.com/solicitar-opinion.html?cliente=Marta
+
+  El nombre precarga el campo automáticamente (el cliente puede corregirlo
+  si hace falta). El backend de opiniones se configura en portal-config.js.
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuéntanos tu experiencia — Sol & Travel</title>
+<meta name="theme-color" content="#1B140F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sol & Travel">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF3E7; --paper-2:#F5E4CE; --ink:#2A1B14; --ink-soft:#5C4433;
+    --indigo:#C1481D; --indigo-deep:#7A2A10; --sakura:#F8C8DC; --sakura-deep:#E89AB5;
+    --gold:#B5762A; --line:rgba(42,27,20,0.14); --card-bg:#FFFBF3;
+    --serif:'Shippori Mincho', Georgia, serif; --sans:'Work Sans', Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#1B140F; --paper-2:#231A13; --ink:#F5E9DA; --ink-soft:#D2BCA4;
+      --indigo:#F2884C; --indigo-deep:#0E0A07; --sakura:#F2A65A; --sakura-deep:#E89152;
+      --gold:#E0AE5C; --line:rgba(245,233,218,0.16); --card-bg:#231A13;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#1B140F; --paper-2:#231A13; --ink:#F5E9DA; --ink-soft:#D2BCA4;
+    --indigo:#F2884C; --indigo-deep:#0E0A07; --sakura:#F2A65A; --sakura-deep:#E89152;
+    --gold:#E0AE5C; --line:rgba(245,233,218,0.16); --card-bg:#231A13;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; font-family:var(--sans); background:var(--paper);
+    color:var(--ink);
+  }
+  .topbar{
+    position:sticky; top:0; z-index:50; height:64px; display:flex; align-items:center; justify-content:center;
+    background:color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink);
+    font-family:var(--serif); font-size:1.15rem;
+  }
+  .brand img{width:auto;height:26px;display:block;}
+  .page-shell{
+    min-height:calc(100vh - 64px); display:flex; justify-content:center; align-items:flex-start;
+    padding:56px 20px;
+  }
+  .card{
+    position:relative; z-index:10; max-width:520px; width:100%; background:var(--card-bg); border:1px solid var(--line);
+    border-radius:5px; padding:38px 36px; box-shadow:0 18px 48px rgba(62,34,24,.12);
+  }
+  h1{font-family:var(--serif); font-size:2rem; line-height:1.15; margin:0 0 8px;}
+  p.lead{color:var(--ink-soft); margin:0 0 28px; font-size:0.95rem; line-height:1.65;}
+  label{display:block; font-size:0.82rem; font-weight:600; margin:18px 0 7px;}
+  input, textarea{
+    width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:4px;
+    font-family:inherit; font-size:0.95rem; background:var(--paper); color:var(--ink);
+  }
+  input:focus, textarea:focus{outline:2px solid rgba(193,72,29,.16); border-color:var(--indigo);}
+  textarea{min-height:125px; resize:vertical;}
+  .stars{display:flex; gap:6px; margin-top:6px;}
+  .stars button{
+    background:none; border:none; font-size:1.8rem; cursor:pointer; color:#cbbdac; padding:0; line-height:1;
+  }
+  .stars button.active{color:var(--indigo);}
+  .submit-btn{
+    margin-top:26px; width:100%; padding:14px; background:var(--indigo); color:#fff;
+    border:none; border-radius:4px; font-size:0.95rem; font-weight:600; cursor:pointer;
+  }
+  .submit-btn:hover{background:var(--indigo-deep);}
+  .submit-btn:disabled{opacity:0.6; cursor:default;}
+  .msg{margin-top:16px; font-size:0.9rem;}
+  .msg.ok{color:#2f7a3f;}
+  .msg.error{color:#b3261e;}
+  .photo-help{margin:6px 0;color:var(--ink-soft);font-size:.78rem;}
+  .photo-preview{display:grid;justify-items:start;gap:8px;margin-top:12px;}
+  .photo-preview img{max-width:100%;max-height:300px;border-radius:8px;object-fit:contain;background:var(--paper-2);}
+  .photo-preview button{border:1px solid var(--line);border-radius:4px;padding:7px 10px;background:transparent;color:var(--ink-soft);cursor:pointer;}
+  .photo-consent{display:flex;align-items:flex-start;gap:9px;margin-top:14px;font-weight:400;}
+  .photo-consent input{width:auto;margin:2px 0 0;}
+  .photo-status{margin:7px 0 0;font-size:.8rem;}
+  .hidden{display:none;}
+  .bg-sakura{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none;}
+  .bg-sakura span{
+    position:absolute;top:-8%;width:12px;height:9px;
+    background:linear-gradient(135deg,#FFF3F7 0%,#F8C8DC 55%,#E89AB5 100%);
+    border-radius:85% 10% 85% 85%;
+    clip-path:polygon(0 50%,15% 15%,55% 0,85% 20%,100% 50%,85% 80%,55% 100%,15% 85%);
+    opacity:.65;animation:bgPetalFall linear infinite;will-change:transform;
+  }
+  @keyframes bgPetalFall{
+    0%{transform:translate3d(0,-5vh,0) rotate(0deg)}
+    25%{transform:translate3d(calc(var(--drift,40px)*.4),25vh,0) rotate(100deg)}
+    50%{transform:translate3d(calc(var(--drift,40px)*-.3),55vh,0) rotate(220deg)}
+    75%{transform:translate3d(calc(var(--drift,40px)*.8),85vh,0) rotate(300deg)}
+    100%{transform:translate3d(var(--drift,40px),118vh,0) rotate(420deg)}
+  }
+  .bg-sakura span:nth-child(1){left:6%;width:9px;height:7px;opacity:.35;animation-duration:22s;animation-delay:-2s;--drift:45px}
+  .bg-sakura span:nth-child(2){left:18%;width:14px;height:10px;opacity:.55;animation-duration:28s;animation-delay:-9s;--drift:-65px}
+  .bg-sakura span:nth-child(3){left:32%;width:8px;height:6px;opacity:.3;animation-duration:19s;animation-delay:-5s;--drift:35px}
+  .bg-sakura span:nth-child(4){left:47%;width:12px;height:9px;opacity:.45;animation-duration:25s;animation-delay:-14s;--drift:-50px}
+  .bg-sakura span:nth-child(5){left:61%;width:10px;height:8px;opacity:.35;animation-duration:21s;animation-delay:-3s;--drift:55px}
+  .bg-sakura span:nth-child(6){left:74%;width:15px;height:11px;opacity:.5;animation-duration:30s;animation-delay:-17s;--drift:-70px}
+  .bg-sakura span:nth-child(7){left:85%;width:8px;height:6px;opacity:.3;animation-duration:23s;animation-delay:-8s;--drift:40px}
+  .bg-sakura span:nth-child(8){left:93%;width:13px;height:9px;opacity:.45;animation-duration:27s;animation-delay:-20s;--drift:-55px}
+  @media (prefers-reduced-motion: reduce){.bg-sakura{display:none}}
+  @media(max-width:600px){
+    .topbar{height:60px;}
+    .page-shell{min-height:calc(100vh - 60px);padding:24px 14px;}
+    .card{padding:28px 20px;}
+    h1{font-size:1.65rem;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-sakura" aria-hidden="true">
+  <span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="Sol & Travel — Inicio">
+    <img src="img/logo-sol-travel.png" alt="Sol & Travel">
+  </a>
+</header>
+
+<main class="page-shell">
+<div class="card">
+  <div id="formView">
+    <h1>Cuéntanos tu experiencia</h1>
+    <p class="lead">Tu opinión nos ayuda (y ayuda a futuros viajeros). Gracias por dedicarle un minuto.</p>
+
+    <form id="opinionForm">
+      <label for="nombre">Tu nombre</label>
+      <input type="text" id="nombre" name="nombre" required>
+
+      <label>Valoración</label>
+      <div class="stars" id="stars">
+        <button type="button" data-val="1">★</button>
+        <button type="button" data-val="2">★</button>
+        <button type="button" data-val="3">★</button>
+        <button type="button" data-val="4">★</button>
+        <button type="button" data-val="5">★</button>
+      </div>
+
+      <label for="opinion">Tu opinión</label>
+      <textarea id="opinion" name="opinion" required placeholder="¿Qué destacarías de tu experiencia?"></textarea>
+
+      <label for="reviewPhoto">Foto (opcional)</label>
+      <input type="file" id="reviewPhoto" accept="image/jpeg,image/png,image/webp">
+      <p class="photo-help">Puedes añadir una foto en JPG, PNG o WebP. Se ajustará para poder enviarla.</p>
+      <p class="photo-status hidden" id="photoStatus" role="status"></p>
+      <div class="photo-preview hidden" id="photoPreviewWrap">
+        <img id="photoPreview" alt="Vista previa de la foto">
+        <button type="button" id="removePhotoButton">Quitar foto</button>
+      </div>
+      <label class="photo-consent hidden" id="photoConsentWrap" for="photoConsent">
+        <input type="checkbox" id="photoConsent">
+        <span>Si se aprueba mi valoración, acepto que esta foto se publique junto a ella.</span>
+      </label>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Enviar opinión</button>
+      <div class="msg hidden" id="msg"></div>
+    </form>
+  </div>
+
+  <div id="thanksView" class="hidden">
+    <h1>¡Gracias!</h1>
+    <p class="lead">Hemos recibido tu opinión. La revisaremos antes de publicarla.</p>
+  </div>
+</div>
+</main>
+
+<script src="portal-config.js"></script>
+<script>
+  const APPS_SCRIPT_URL = window.SOL_PORTAL_CONFIG?.reviewsApiUrl || "";
+  const SUBMISSION_ERRORS = {
+    invalid_name: "Indica un nombre válido para enviar tu opinión.",
+    invalid_review: "Escribe tu opinión antes de enviarla.",
+    invalid_rating: "Selecciona una puntuación entre 1 y 5 estrellas.",
+    photo_consent_required: "Confirma si autorizas publicar la foto en caso de aprobarse.",
+    invalid_photo: "La foto debe ser JPG, PNG o WebP.",
+    photo_too_large: "La foto supera el tamaño permitido. Prueba con otra imagen.",
+    reviews_headers_invalid: "No se pudo guardar la opinión: revisa los encabezados del spreadsheet de valoraciones.",
+    reviews_sheet_not_found: "No se encontró el spreadsheet de valoraciones."
+  };
+
+  // Precarga el nombre si el enlace viene con ?cliente=Nombre
+  const params = new URLSearchParams(window.location.search);
+  const clientePrellenado = params.get("cliente");
+  if (clientePrellenado) {
+    document.getElementById("nombre").value = clientePrellenado;
+  }
+
+  // Selector de estrellas
+  let valoracion = 5;
+  const starsWrap = document.getElementById("stars");
+  function pintarEstrellas() {
+    starsWrap.querySelectorAll("button").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.val) <= valoracion);
+    });
+  }
+  starsWrap.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      valoracion = Number(btn.dataset.val);
+      pintarEstrellas();
+    });
+  });
+  pintarEstrellas();
+
+  const form = document.getElementById("opinionForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const msg = document.getElementById("msg");
+  const photoInput = document.getElementById("reviewPhoto");
+  const photoStatus = document.getElementById("photoStatus");
+  const photoPreviewWrap = document.getElementById("photoPreviewWrap");
+  const photoPreview = document.getElementById("photoPreview");
+  const photoConsentWrap = document.getElementById("photoConsentWrap");
+  const photoConsent = document.getElementById("photoConsent");
+  let photoDataUrl = "";
+  let photoRevision = 0;
+
+  function readAsDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function preparePhoto(file) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      throw new Error("Elige una imagen JPG, PNG o WebP.");
+    }
+    if (file.size > 12 * 1024 * 1024) throw new Error("La foto no puede superar los 12 MB.");
+    const source = await readAsDataUrl(file);
+    const image = await new Promise((resolve, reject) => {
+      const loaded = new Image();
+      loaded.onload = () => resolve(loaded);
+      loaded.onerror = () => reject(new Error("No se pudo abrir la imagen."));
+      loaded.src = source;
+    });
+    const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.82, 0.72, 0.62]) {
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+      if (blob && blob.size <= 2 * 1024 * 1024) return readAsDataUrl(blob);
+    }
+    throw new Error("No se pudo reducir la foto a un tamaño válido. Prueba con otra imagen.");
+  }
+
+  function clearPhoto() {
+    photoRevision++;
+    photoInput.value = "";
+    photoDataUrl = "";
+    photoConsent.checked = false;
+    photoPreviewWrap.classList.add("hidden");
+    photoConsentWrap.classList.add("hidden");
+    photoStatus.textContent = "";
+    photoStatus.className = "photo-status hidden";
+  }
+
+  photoInput.addEventListener("change", async () => {
+    const revision = ++photoRevision;
+    const file = photoInput.files && photoInput.files[0];
+    photoDataUrl = "";
+    photoConsent.checked = false;
+    photoPreviewWrap.classList.add("hidden");
+    photoConsentWrap.classList.add("hidden");
+    photoStatus.textContent = "";
+    photoStatus.className = "photo-status hidden";
+    if (!file) return;
+    photoStatus.textContent = "Preparando la foto…";
+    photoStatus.className = "photo-status";
+    try {
+      const prepared = await preparePhoto(file);
+      if (revision !== photoRevision) return;
+      photoDataUrl = prepared;
+      photoPreview.src = prepared;
+      photoPreviewWrap.classList.remove("hidden");
+      photoConsentWrap.classList.remove("hidden");
+      photoStatus.textContent = "Foto lista. Marca la casilla si autorizas su publicación cuando se apruebe la valoración.";
+    } catch (error) {
+      if (revision !== photoRevision) return;
+      photoInput.value = "";
+      photoStatus.textContent = error.message;
+      photoStatus.className = "photo-status msg error";
+      console.error("No se pudo preparar la foto de la valoración", error);
+    }
+  });
+  document.getElementById("removePhotoButton").addEventListener("click", clearPhoto);
+
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (photoDataUrl && !photoConsent.checked) {
+      msg.textContent = "Confirma si autorizas que la foto se publique en caso de aprobarse la valoración.";
+      msg.className = "msg error";
+      return;
+    }
+    if (!APPS_SCRIPT_URL) {
+      msg.textContent = "El formulario no está configurado. Inténtalo más tarde.";
+      msg.className = "msg error";
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Enviando…";
+    msg.className = "msg hidden";
+
+    const payload = {
+      action: "submitReview",
+      nombre: document.getElementById("nombre").value.trim(),
+      valoracion: valoracion,
+      opinion: document.getElementById("opinion").value.trim(),
+      foto: photoDataUrl,
+      autorizaFoto: !photoDataUrl || photoConsent.checked,
+    };
+
+    try {
+      const healthUrl = new URL(APPS_SCRIPT_URL);
+      healthUrl.searchParams.set("health", "1");
+      const healthResponse = await fetch(healthUrl, { cache: "no-store" });
+      const health = await healthResponse.json();
+      if (!healthResponse.ok || health.apiVersion !== 2) {
+        throw new Error("El formulario todavía no está activado. Inténtalo más tarde.");
+      }
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+      });
+      let result;
+      try {
+        result = await response.json();
+      } catch (_) {
+        throw new Error("El servidor no devolvió una confirmación válida.");
+      }
+      if (!response.ok || !result.ok) {
+        const code = result.error || `http_${response.status}`;
+        throw new Error(SUBMISSION_ERRORS[code] || `No se pudo guardar la opinión (${code}).`);
+      }
+
+      document.getElementById("formView").classList.add("hidden");
+      document.getElementById("thanksView").classList.remove("hidden");
+
+    } catch (err) {
+      msg.textContent = err.message || "No se pudo enviar tu opinión. Inténtalo de nuevo en un momento.";
+      msg.className = "msg error";
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Enviar opinión";
+      console.error(err);
+    }
+  });
+</script>
+
+<script src="./sw-register.js"></script>
+</body>
+</html>
