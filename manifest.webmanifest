@@ -1,13 +1,13 @@
+
 {
-  "id": "/index.html",
+  "id": "./",
   "name": "Sol & Travel — Itinerarios por Japón",
   "short_name": "Sol & Travel",
   "description": "Itinerarios personalizados, reservas y recomendaciones para viajar por Japón.",
   "lang": "es",
-  "start_url": "/index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
   "background_color": "#FBF3E7",
   "theme_color": "#1B140F",
   "icons": [
@@ -24,7 +24,7 @@
       "purpose": "any"
     },
     {
-      "src": "/img/icon-maskable-512.png",
+      "src": "./img/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

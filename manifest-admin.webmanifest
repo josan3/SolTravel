@@ -1,11 +1,12 @@
+
 {
-  "id": "/admin.html",
+  "id": "./admin.html",
   "name": "Sol & Travel — Panel de administración",
   "short_name": "ST Administración",
   "description": "Panel privado de reservas y administración de Sol & Travel.",
   "lang": "es",
-  "start_url": "/admin.html",
-  "scope": "./admin.html",
+  "start_url": "./admin.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#FBF3E7",
@@ -24,7 +25,7 @@
       "purpose": "any"
     },
     {
-      "src": "/img/icon-maskable-512.png",
+      "src": "./img/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
