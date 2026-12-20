@@ -24,26 +24,31 @@
   const JAPAN_BOUNDS = [[30,128],[45.5,146]];
 
   // ---- Portada rotatoria (como en index) ----
-  // Fotos en la carpeta "portada" junto a portal.html. 3, 7 y 8 son PNG.
-  const HERO_PHOTOS = Array.from({length: 20}, (_, i) =>
-    `portada/${i + 1}.${[3, 7, 8].includes(i + 1) ? 'png' : 'jpeg'}`);
+  // Las fotos salen de Google Drive: "Sol & Travel - Recursos web" > "portada".
   const HERO_INTERVAL_MS = 3500;
   let heroTimer = null;
+  let heroToken = 0;
 
   function japanBoundsWith(points = []) {
     return L.latLngBounds([...JAPAN_BOUNDS,...points]);
   }
 
-  function startHeroSlideshow() {
+  async function startHeroSlideshow() {
     const box = document.getElementById('heroSlideshow');
     if (!box) return;
     clearInterval(heroTimer);
-    HERO_PHOTOS.forEach((src, i) => {
+    const token = ++heroToken;
+    const resources = window.SolSiteImages ? await window.SolSiteImages.load() : null;
+    const photos = (resources && resources.portada) || [];
+    if (token !== heroToken || !box.isConnected || !photos.length) return;
+    box.querySelectorAll('.hero-slide').forEach(slide => slide.remove());
+    photos.forEach((src, i) => {
       const img = document.createElement('img');
       img.src = src;
       img.alt = `Foto de viaje por Japón ${i + 1}`;
       img.className = 'hero-slide';
       img.loading = i === 0 ? 'eager' : 'lazy';
+      img.referrerPolicy = 'no-referrer';
       img.onerror = () => img.remove();
       box.appendChild(img);
     });

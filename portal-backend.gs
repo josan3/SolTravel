@@ -13,6 +13,11 @@ const VIAJE_MARKER = 'SOL_TRAVEL_PORTAL_V1';
 const PORTAL_PROPERTIES = PropertiesService.getScriptProperties();
 const PORTAL_ADMIN_PROPERTY = 'PORTAL_ADMIN_TOKEN';
 const YOUTUBE_API_KEY_PROPERTY = 'YOUTUBE_API_KEY';
+const SITE_ASSETS_FOLDER_PROPERTY = 'SITE_ASSETS_FOLDER_ID';
+const SITE_ASSETS_FOLDER_NAME = 'Sol & Travel - Recursos web';
+const SITE_ASSETS_CITIES = ['sapporo','tokio','kanazawa','kioto','osaka','nara','hiroshima','fukuoka'];
+const SITE_ASSETS_CACHE_KEY = 'site-images-v1';
+const SITE_ASSETS_CACHE_SECONDS = 300;
 const PORTAL_MAX_PAYLOAD = 18 * 1024 * 1024;
 const PORTAL_CHUNK_SIZE = 40000;
 const PORTAL_META = {
@@ -34,6 +39,9 @@ function doPost(e) {
     }
     if (req.action === 'listYoutubeVideos') {
       return salida({ok:true,items:ultimosVideosYoutube_()});
+    }
+    if (req.action === 'siteImages') {
+      return salida({ok:true,images:listarImagenesSitio_()});
     }
 
     const portalAdminAction = ['createPortal','publishPortal','rotatePortalPassword','revokePortal'].includes(req.action);
@@ -659,6 +667,113 @@ function setupPortalBackend() {
     Logger.log('Carpeta privada de imágenes: '+folder.getUrl());
   }
   return {folderId};
+}
+
+/* ---------- Recursos web (fotos del sitio) en Google Drive ----------
+ * Jerarquía dentro de la carpeta "Sol & Travel - Recursos web":
+ *   portada/                 fotos del carrusel de la portada (se muestran por orden de nombre)
+ *   mapa/<ciudad>/           fotos de cada ciudad del mapa de Japón
+ *                            (sapporo, tokio, kanazawa, kioto, osaka, nara, hiroshima, fukuoka)
+ *   equipo/                  base, ana y alex (la extensión da igual) para "Sobre nosotros"
+ * Basta con subir o quitar archivos en Drive: la web los lee sola (caché de 5 minutos).
+ */
+function setupSiteAssets() {
+  let folder = null;
+  const savedId = PORTAL_PROPERTIES.getProperty(SITE_ASSETS_FOLDER_PROPERTY);
+  if (savedId) {
+    try { folder = DriveApp.getFolderById(savedId); } catch (_) { folder = null; }
+  }
+  if (!folder) {
+    folder = DriveApp.createFolder(SITE_ASSETS_FOLDER_NAME);
+    PORTAL_PROPERTIES.setProperty(SITE_ASSETS_FOLDER_PROPERTY,folder.getId());
+  }
+  const portada = asegurarSubcarpeta_(folder,'portada');
+  const equipo = asegurarSubcarpeta_(folder,'equipo');
+  const mapa = asegurarSubcarpeta_(folder,'mapa');
+  SITE_ASSETS_CITIES.forEach(city=>asegurarSubcarpeta_(mapa,city));
+  // Los archivos heredan este permiso: cualquiera con el enlace puede VER las fotos.
+  // Editar sigue limitado a quienes compartas la carpeta como "Editor".
+  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
+  CacheService.getScriptCache().remove(SITE_ASSETS_CACHE_KEY);
+  Logger.log('Carpeta de recursos web: '+folder.getUrl());
+  return {folderId:folder.getId(),url:folder.getUrl(),portada:portada.getId(),equipo:equipo.getId()};
+}
+
+function limpiarCacheImagenesSitio() {
+  CacheService.getScriptCache().remove(SITE_ASSETS_CACHE_KEY);
+  return 'Caché de imágenes del sitio vaciada.';
+}
+
+function nombreSitio_(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+}
+
+function asegurarSubcarpeta_(parent,name) {
+  const found = subcarpetaSitio_(parent,name);
+  return found || parent.createFolder(name);
+}
+
+function subcarpetaSitio_(parent,name) {
+  const wanted = nombreSitio_(name);
+  const folders = parent.getFolders();
+  while (folders.hasNext()) {
+    const folder = folders.next();
+    if (nombreSitio_(folder.getName())===wanted) return folder;
+  }
+  return null;
+}
+
+function urlImagenSitio_(fileId,width) {
+  return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(fileId)+'&sz=w'+width;
+}
+
+function archivosImagenSitio_(folder,limit) {
+  const items = [];
+  const files = folder.getFiles();
+  while (files.hasNext()) {
+    const file = files.next();
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.getMimeType())) continue;
+    items.push({id:file.getId(),name:file.getName()});
+  }
+  items.sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true,sensitivity:'base'}));
+  return items.slice(0,limit);
+}
+
+function listarImagenesSitio_() {
+  const cache = CacheService.getScriptCache();
+  const cached = cache.get(SITE_ASSETS_CACHE_KEY);
+  if (cached) return JSON.parse(cached);
+
+  const rootId = PORTAL_PROPERTIES.getProperty(SITE_ASSETS_FOLDER_PROPERTY);
+  if (!rootId) throw new Error('site_assets_setup_required');
+  const root = DriveApp.getFolderById(rootId);
+  const result = {portada:[],mapa:{},equipo:{}};
+
+  const portada = subcarpetaSitio_(root,'portada');
+  if (portada) result.portada = archivosImagenSitio_(portada,40).map(file=>urlImagenSitio_(file.id,1600));
+
+  const mapa = subcarpetaSitio_(root,'mapa');
+  if (mapa) {
+    const cities = mapa.getFolders();
+    while (cities.hasNext()) {
+      const city = cities.next();
+      const key = nombreSitio_(city.getName());
+      if (!/^[a-z0-9-]{2,40}$/.test(key)) continue;
+      const urls = archivosImagenSitio_(city,9).map(file=>urlImagenSitio_(file.id,1200));
+      if (urls.length) result.mapa[key] = urls;
+    }
+  }
+
+  const equipo = subcarpetaSitio_(root,'equipo');
+  if (equipo) {
+    archivosImagenSitio_(equipo,20).forEach(file=>{
+      const key = nombreSitio_(file.name.replace(/\.[^.]+$/,''));
+      if (['base','ana','alex'].indexOf(key)>=0 && !result.equipo[key]) result.equipo[key] = urlImagenSitio_(file.id,2000);
+    });
+  }
+
+  cache.put(SITE_ASSETS_CACHE_KEY,JSON.stringify(result),SITE_ASSETS_CACHE_SECONDS);
+  return result;
 }
 
 function ultimosVideosYoutube_() {

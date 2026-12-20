@@ -18,7 +18,7 @@ El backend de valoraciones se instala por separado: copia `reviews-backend.gs` a
 4. Configura `YOUTUBE_API_KEY` como propiedad de secuencia de comandos. Crea una clave nueva en Google Cloud, restríngela a **YouTube Data API v3** y establece cuotas adecuadas. La clave anterior estuvo publicada en el código: revócala. Los vídeos siguen cargándose a través del backend, que almacena la respuesta en caché durante una hora.
 5. Guarda. En el selector de funciones, ejecuta `setupPortalBackend` una vez y acepta los permisos. Crea una carpeta privada en Drive para las fotos de los portales; los datos del viaje y las reuniones se guardan en pestañas de ese libro.
 6. En Apps Script, abre **Implementar → Gestionar implementaciones**, edita la aplicación web que corresponde a la URL fija, elige **Nueva versión** y pulsa **Implementar**. Mantén esa URL para que el administrador y los enlaces existentes sigan funcionando. Después de desplegar, abre el panel al menos una vez en el navegador que todavía tenga los catálogos locales; así se copian al almacenamiento compartido.
-7. Sube al sitio los archivos `index.html`, `admin.html`, `viaje.html`, `portal-admin.js`, `portal-page.js`, `portal-config.js` y la carpeta `data`. Incluye siempre `img/logo-sol-travel.png`; sube también las imágenes de las carpetas `actividades` e `img` que usen las fichas. Deben conservar la misma estructura de carpetas junto a `admin.html` y servirse por HTTPS.
+7. Sube al sitio los archivos `index.html`, `admin.html`, `viaje.html`, `portal-admin.js`, `portal-page.js`, `portal-config.js`, `site-images.js` y la carpeta `data`. Incluye siempre `img/logo-sol-travel.png` y los iconos de la PWA. Las fotos del sitio **ya no se suben al hosting**: viven en Google Drive (sección siguiente). Deben conservar la misma estructura de carpetas junto a `admin.html` y servirse por HTTPS.
 
 Para activar la aplicación web progresiva (PWA), sube también `manifest.webmanifest`, `sw.js`, `sw-register.js` y los archivos `img/icon-192.png`, `img/icon-512.png` y `img/icon-maskable-512.png`. El hosting debe servir el sitio por HTTPS y con los mismos tipos MIME para JSON, JavaScript e imágenes. Después de la primera visita, aparecerá la opción de descargar la aplicación desde el navegador o mediante el botón «Descargar aplicación».
 
@@ -34,6 +34,27 @@ La clave administrativa se valida contra `PORTAL_ADMIN_TOKEN` en las propiedades
 4. Copia el enlace y la contraseña que muestra el panel. La contraseña sencilla se forma con el nombre de pila del cliente y la fecha de inicio del viaje, por ejemplo `ana15082027`. Si la necesitas otra vez, pulsa **Recuperar contraseña**.
 5. Los cambios de una reserva publicada se sincronizan automáticamente. **Revocar acceso** invalida el portal.
 6. Al eliminar una reserva desde su ficha, se elimina su fila de `Reservas` y su pestaña `Viaje_<id>`. Si procede de una solicitud web, una pestaña oculta conserva una huella SHA-256 para evitar que vuelva a importarse.
+
+## Fotos del sitio en Google Drive
+
+Todas las fotos del sitio (carrusel de portada, mapa de Japón y «Sobre nosotros») se leen de una única carpeta de Drive. Las de los catálogos y los itinerarios siguen en su carpeta privada, y las de valoraciones en la suya.
+
+1. En el Apps Script de **reservas**, vuelve a desplegar la última versión (paso 6) y ejecuta una vez `setupSiteAssets`. Autoriza Drive si lo pide. Crea esta jerarquía, con estos nombres exactos, y comparte la carpeta raíz como «cualquiera con el enlace puede ver»:
+
+```text
+Sol & Travel - Recursos web/
+├── portada/            fotos del carrusel, por orden de nombre: 01.jpg, 02.jpg, 03.png…
+├── equipo/             base, ana, alex  (cualquier extensión: base.png, ana.png, alex.png)
+└── mapa/
+    ├── sapporo/   ├── tokio/    ├── kanazawa/  ├── kioto/
+    └── osaka/     ├── nara/     ├── hiroshima/ └── fukuoka/     fotos de cada ciudad (hasta 9)
+```
+
+2. Sube las fotos a cada subcarpeta. El paquete `Sol & Travel - Recursos web` incluye las fotos que antes estaban en el repositorio ya colocadas.
+3. **Administradores:** comparte la carpeta raíz con su cuenta de Google como **Editor**. Para añadir una foto al mapa de Japón del `index`, basta con subirla a `mapa/<ciudad>/` en Drive; no hay que tocar código ni volver a desplegar.
+4. Los cambios aparecen en un máximo de 5 minutos en el servidor (caché) y 10 en el navegador. Si quieres verlos al instante, ejecuta `limpiarCacheImagenesSitio` en Apps Script.
+
+Notas: solo se leen imágenes JPG, PNG, WebP y GIF; el nombre de las subcarpetas no distingue mayúsculas ni tildes; para una ciudad nueva en el mapa hay que añadirla también en `CITY_DATA` de `index.html` y en `SITE_ASSETS_CITIES` del backend. El logo y los iconos de la PWA se quedan en `img/` porque el navegador exige que el manifiesto los sirva desde el propio dominio.
 
 ## Agenda de reuniones
 
