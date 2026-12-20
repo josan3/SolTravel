@@ -28,6 +28,12 @@
     @page{size:A4;margin:0}
     body.print-mode{--paper:#1B140F;--paper-2:#231A13;--card:#231A13;--ink:#F5E9DA;--muted:#D2BCA4;--line:rgba(245,233,218,.16);--rust:#F2884C;--rust-dark:#E89152;--gold:#E0AE5C;--sakura:#F2A65A;--sakura-deep:#E89152;background:#1B140F;color:#F5E9DA;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     body.print-mode .bg-sakura{display:none!important}
+    body.print-mode .hero{
+      background:
+        linear-gradient(90deg,rgba(24,18,14,.5),rgba(24,18,14,.25) 55%,rgba(24,18,14,.05)),
+        url(img/hero-pdf.png) center/100% 100% no-repeat,
+        #1B140F !important;
+    }
     body.print-mode #portalRoot{box-sizing:border-box;width:210mm;max-width:100%;margin:0 auto;padding:10mm;background:#1B140F}
     body.print-mode .shell{max-width:none;padding:0}
     body.print-mode .route-map{height:360px}
@@ -46,7 +52,17 @@
       .day-map{height:320px!important;background:#e8edf0}
       .day-map-wrap{position:static}
       .day-section{break-before:page}
-      .hero{display:block;min-height:0;background:linear-gradient(120deg,#2c2118,#70533d)!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .hero{
+        display:block;
+        min-height:0;
+        background:
+          linear-gradient(90deg,rgba(24,18,14,.5),rgba(24,18,14,.25) 55%,rgba(24,18,14,.05)),
+          url(img/hero-pdf.png) center/100% 100% no-repeat,
+          #1B140F !important;
+        color:#fff!important;
+        -webkit-print-color-adjust:exact;
+        print-color-adjust:exact;
+      }
       .hero-content{padding:20px;color:#fff!important}
       .hero-slideshow,.hero-shade{display:none}
       .hero h1{font-size:36px;color:#fff!important}

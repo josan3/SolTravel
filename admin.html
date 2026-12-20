@@ -15,10 +15,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#FBF3E7; --paper-2:#F5E4CE; --ink:#2A1B14; --ink-soft:#5C4433;
-  --accent:#C1481D; --accent-deep:#7A2A10; --sakura:#F2A65A; --gold:#B5762A;
-  --line: rgba(42,27,20,0.14); --card-bg:#FFFBF3;
-  --ok:#3F7A4E; --warn:#B5762A; --bad:#B03A2E; --info:#4A6FA5;
+  color-scheme:dark;
+  --paper:#1B140F;
+  --paper-2:#231A13;
+  --ink:#F5E9DA;
+  --ink-soft:#D2BCA4;
+  --accent:#F2884C;
+  --accent-deep:#E89152;
+  --sakura:#F2A65A;
+  --gold:#E0AE5C;
+  --line:rgba(245,233,218,.16);
+  --card-bg:#231A13;
+  --ok:#6FA77A;
+  --warn:#E0AE5C;
+  --bad:#E27669;
+  --info:#8BAEDB;
+  --surface-shadow:0 12px 30px rgba(0,0,0,.2);
+  --surface-shadow-hover:0 14px 32px rgba(0,0,0,.34);
 }
 :root:not([data-theme="light"]){}
 @media (prefers-color-scheme: dark){
@@ -264,7 +277,13 @@ body{background:linear-gradient(135deg,var(--paper) 0%,var(--paper-2) 100%);}
 .sidebar-head{display:block;padding:22px 18px 16px;border-bottom:1px solid var(--line);}
 .sidebar-brand-row{display:flex;align-items:center;gap:12px;}
 .brand-mark{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:14px;background:transparent;color:var(--ink);}
-.brand-mark img{display:block;width:34px;height:26px;object-fit:contain;filter:brightness(0) saturate(100%);}
+.brand-mark img{
+  display:block;
+  width:34px;
+  height:26px;
+  object-fit:contain;
+  filter:brightness(0) invert(1);
+}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand-mark img{filter:brightness(0) invert(1);}}
 :root[data-theme="dark"] .brand-mark img{filter:brightness(0) invert(1);}
 .brand-copy{min-width:0;flex:1;}

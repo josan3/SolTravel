@@ -1101,6 +1101,8 @@
         }
         if (!image.naturalWidth) throw new Error(`No se pudo cargar la foto de "${image.alt || 'una actividad'}".`);
       }));
+      // Fondo del encabezado del PDF (torii + Fuji): cargarlo antes de imprimir.
+      await new Promise(resolve => { const bg = new Image(); bg.onload = bg.onerror = resolve; bg.src = 'img/hero-pdf.svg'; });
       if (document.fonts?.ready) await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
